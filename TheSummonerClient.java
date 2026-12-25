@@ -3,7 +3,7 @@ package com.thesummoner;
 import com.thesummoner.client.renderer.SalamanderRenderer;
 import com.thesummoner.registry.ModEntities;
 import net.fabricmc.api.ClientModInitializer;
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 
 public class TheSummonerClient implements ClientModInitializer {

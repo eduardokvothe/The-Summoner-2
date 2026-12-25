@@ -4,14 +4,11 @@ import com.thesummoner.TheSummonerMod;
 import com.thesummoner.item.BakersJournalItem;
 import com.thesummoner.item.OrcSummoningScrollItem;
 import com.thesummoner.item.SummoningLeatherItem;
-import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -32,20 +29,6 @@ public class ModItems {
     public static final Item BAKERS_JOURNAL = registerItem(
             "bakers_journal",
             props -> new BakersJournalItem(props.stacksTo(1))
-    );
-
-    public static final CreativeModeTab SUMMONER_TAB = Registry.register(
-            BuiltInRegistries.CREATIVE_MODE_TAB,
-            Identifier.fromNamespaceAndPath(TheSummonerMod.MOD_ID, "main"),
-            FabricCreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.the_summoner.main"))
-                    .icon(() -> new ItemStack(SUMMONING_LEATHER))
-                    .displayItems((context, output) -> {
-                        output.accept(ORC_SUMMONING_SCROLL);
-                        output.accept(SUMMONING_LEATHER);
-                        output.accept(BAKERS_JOURNAL);
-                    })
-                    .build()
     );
 
     private static Item registerItem(String name, Function<Item.Properties, Item> factory) {

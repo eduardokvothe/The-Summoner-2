@@ -64,7 +64,7 @@ public class OrcSummoningScrollItem extends Item {
                 "§5\"Di rah go mai lo fa lo go rah lo...\" §aUm orbe azul irrompe e uma §6Salamandra (Classe 2) §avincula-se à sua alma!"
         ));
 
-        if (!serverPlayer.hasInfiniteMaterials()) {
+        if (!serverPlayer.getAbilities().instabuild) {
             stack.shrink(1);
         }
         return InteractionResult.SUCCESS;
@@ -108,7 +108,7 @@ public class OrcSummoningScrollItem extends Item {
             serverLevel.playSound(null, wildSalamander.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.9F, 1.2F);
             serverPlayer.sendSystemMessage(Component.literal("§aHarnessing concluído! A §6Salamandra §afoi vinculada ao seu pentáculo."));
 
-            if (!serverPlayer.hasInfiniteMaterials()) {
+            if (!serverPlayer.getAbilities().instabuild) {
                 stack.shrink(1);
             }
         } else {
