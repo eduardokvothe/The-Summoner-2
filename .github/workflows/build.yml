@@ -23,7 +23,6 @@ jobs:
         with:
           gradle-version: 9.8.0
       - name: Compilar
-        working-directory: mod
         run: |
           set -o pipefail
           if ! gradle build 2>&1 | tee saida.log; then
