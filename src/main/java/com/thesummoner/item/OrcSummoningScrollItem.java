@@ -63,7 +63,7 @@ public class OrcSummoningScrollItem extends Item {
         serverLevel.playSound(null, serverPlayer.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0F, 0.85F);
 
         serverPlayer.sendSystemMessage(Component.literal(
-                "§5"Di rah go mai lo fa lo go rah lo..." §aUm orbe azul irrompe e uma §6Salamandra (Classe 2) §avincula-se à sua alma!"
+                "§5'Di rah go mai lo fa lo go rah lo...' §aUm orbe azul irrompe e uma §6Salamandra (Classe 2) §avincula-se à sua alma!"
         ));
 
         if (!serverPlayer.getAbilities().instabuild) {
