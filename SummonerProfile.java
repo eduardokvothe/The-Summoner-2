@@ -1,6 +1,9 @@
 package com.thesummoner.data;
 
+import org.jetbrains.annotations.Nullable;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.UUID;
 
 public class SummonerProfile {
@@ -13,14 +16,46 @@ public class SummonerProfile {
     private String demonSpecies = "the_summoner:salamander";
     private String demonName = "Ignatius";
     private int demonClass = 2;
+    private int demonLevel = 1;
+    private int demonXp = 0;
     private float demonHealth = 24.0F;
     private float demonMaxHealth = 24.0F;
     private boolean infused = true;
 
+    private Set<String> discoveredSpecies = new LinkedHashSet<>();
+
+    @Nullable
     private transient UUID activeDemonEntityUuid;
+
+    public void sanitizeAfterLoad() {
+        if (this.fulfilmentLevel < 2) {
+            this.fulfilmentLevel = 5;
+        }
+        if (this.demonLevel < 1) {
+            this.demonLevel = 1;
+        }
+        if (this.discoveredSpecies == null) {
+            this.discoveredSpecies = new LinkedHashSet<>();
+        }
+        if (this.hasDemon && this.demonSpecies != null) {
+            this.discoveredSpecies.add(this.demonSpecies);
+            this.demonMaxHealth = calculateMaxHealthForLevel(this.demonLevel);
+            if (this.demonHealth <= 0.0F || this.demonHealth > this.demonMaxHealth) {
+                this.demonHealth = this.demonMaxHealth;
+            }
+        }
+    }
+
+    public static float calculateMaxHealthForLevel(int level) {
+        return 24.0F + Math.max(0, level - 1) * 4.0F;
+    }
 
     public int getFulfilmentLevel() {
         return fulfilmentLevel;
+    }
+
+    public int getXpPoints() {
+        return xpPoints;
     }
 
     public int getUsedFulfilment() {
@@ -29,7 +64,7 @@ public class SummonerProfile {
 
     public int getMaxMana() {
         if (!hasDemon) return 0;
-        return demonClass * 20 + (fulfilmentLevel * 2);
+        return demonClass * 20 + (fulfilmentLevel * 2) + ((demonLevel - 1) * 5);
     }
 
     public int getMana() {
@@ -54,6 +89,17 @@ public class SummonerProfile {
         }
     }
 
+    public void addDemonExperience(int amount) {
+        if (!hasDemon) return;
+        this.demonXp += amount;
+        while (this.demonXp >= 100 && this.demonLevel < 50) {
+            this.demonXp -= 100;
+            this.demonLevel++;
+            this.demonMaxHealth = calculateMaxHealthForLevel(this.demonLevel);
+            this.demonHealth = this.demonMaxHealth;
+        }
+    }
+
     public boolean hasDemon() {
         return hasDemon;
     }
@@ -63,10 +109,13 @@ public class SummonerProfile {
         this.demonSpecies = species;
         this.demonName = name;
         this.demonClass = demonClass;
-        this.demonHealth = currentHp;
+        this.demonLevel = 1;
+        this.demonXp = 0;
         this.demonMaxHealth = maxHp;
+        this.demonHealth = currentHp;
         this.infused = startsInfused;
         this.mana = getMaxMana();
+        discoverSpecies(species);
     }
 
     public void releaseDemon() {
@@ -74,6 +123,20 @@ public class SummonerProfile {
         this.infused = true;
         this.mana = 0;
         this.activeDemonEntityUuid = null;
+    }
+
+    public boolean discoverSpecies(String speciesId) {
+        if (this.discoveredSpecies == null) {
+            this.discoveredSpecies = new LinkedHashSet<>();
+        }
+        return this.discoveredSpecies.add(speciesId);
+    }
+
+    public Set<String> getDiscoveredSpecies() {
+        if (this.discoveredSpecies == null) {
+            this.discoveredSpecies = new LinkedHashSet<>();
+        }
+        return discoveredSpecies;
     }
 
     public String getDemonSpecies() {
@@ -90,6 +153,14 @@ public class SummonerProfile {
 
     public int getDemonClass() {
         return demonClass;
+    }
+
+    public int getDemonLevel() {
+        return Math.max(1, demonLevel);
+    }
+
+    public int getDemonXp() {
+        return demonXp;
     }
 
     public float getDemonHealth() {
@@ -112,11 +183,12 @@ public class SummonerProfile {
         this.infused = infused;
     }
 
+    @Nullable
     public UUID getActiveDemonEntityUuid() {
         return activeDemonEntityUuid;
     }
 
-    public void setActiveDemonEntityUuid(UUID activeDemonEntityUuid) {
+    public void setActiveDemonEntityUuid(@Nullable UUID activeDemonEntityUuid) {
         this.activeDemonEntityUuid = activeDemonEntityUuid;
     }
 }

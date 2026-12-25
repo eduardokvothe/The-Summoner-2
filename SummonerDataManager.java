@@ -35,7 +35,9 @@ public class SummonerDataManager {
 
     private static SummonerProfile loadFromDisk(UUID playerUuid) {
         if (storageDir == null) {
-            return new SummonerProfile();
+            SummonerProfile fresh = new SummonerProfile();
+            fresh.sanitizeAfterLoad();
+            return fresh;
         }
         Path file = storageDir.resolve(playerUuid.toString() + ".json");
         if (Files.exists(file)) {
@@ -43,13 +45,16 @@ public class SummonerDataManager {
                 String json = Files.readString(file);
                 SummonerProfile loaded = GSON.fromJson(json, SummonerProfile.class);
                 if (loaded != null) {
+                    loaded.sanitizeAfterLoad();
                     return loaded;
                 }
             } catch (Exception e) {
                 TheSummonerMod.LOGGER.error("Erro ao ler perfil de Invocador para " + playerUuid, e);
             }
         }
-        return new SummonerProfile();
+        SummonerProfile fresh = new SummonerProfile();
+        fresh.sanitizeAfterLoad();
+        return fresh;
     }
 
     public static void saveProfile(UUID playerUuid) {

@@ -2,6 +2,7 @@ package com.thesummoner.item;
 
 import com.thesummoner.data.SummonerDataManager;
 import com.thesummoner.data.SummonerProfile;
+import com.thesummoner.network.ModNetworking;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -45,6 +46,7 @@ public class BakersJournalItem extends Item {
             serverPlayer.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 240, 1));
             profile.addSpellExperience(12);
             SummonerDataManager.saveProfile(serverPlayer.getUUID());
+            ModNetworking.syncProfile(serverPlayer, profile);
 
             Vec3 look = serverPlayer.getLookAngle();
             serverLevel.sendParticles(
@@ -69,6 +71,7 @@ public class BakersJournalItem extends Item {
             serverPlayer.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 400, 0, false, false));
             profile.addSpellExperience(6);
             SummonerDataManager.saveProfile(serverPlayer.getUUID());
+            ModNetworking.syncProfile(serverPlayer, profile);
 
             Vec3 look = serverPlayer.getLookAngle();
             serverLevel.sendParticles(

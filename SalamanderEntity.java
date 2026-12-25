@@ -19,15 +19,17 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.SmallFireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 import java.util.UUID;
 
 public class SalamanderEntity extends PathfinderMob {
 
+    @Nullable
     private UUID ownerUUID;
     private boolean staying = false;
     private int flameCooldown = 0;
@@ -58,10 +60,11 @@ public class SalamanderEntity extends PathfinderMob {
                 .add(Attributes.FOLLOW_RANGE, 24.0D);
     }
 
-    public void setOwner(Player player) {
+    public void setOwner(@Nullable Player player) {
         this.ownerUUID = player != null ? player.getUUID() : null;
     }
 
+    @Nullable
     public UUID getOwnerUUID() {
         return this.ownerUUID;
     }
@@ -74,6 +77,7 @@ public class SalamanderEntity extends PathfinderMob {
         return this.ownerUUID != null && this.ownerUUID.equals(player.getUUID());
     }
 
+    @Nullable
     public ServerPlayer getServerOwner() {
         if (this.ownerUUID != null && this.level() instanceof ServerLevel serverLevel) {
             return serverLevel.getServer().getPlayerList().getPlayer(this.ownerUUID);
@@ -108,6 +112,11 @@ public class SalamanderEntity extends PathfinderMob {
                     0.005D
             );
         }
+    }
+
+    @Override
+    public boolean fireImmune() {
+        return true;
     }
 
     @Override
@@ -203,6 +212,7 @@ public class SalamanderEntity extends PathfinderMob {
 
     private static class DefendSummonerGoal extends Goal {
         private final SalamanderEntity salamander;
+        @Nullable
         private LivingEntity target;
 
         public DefendSummonerGoal(SalamanderEntity salamander) {

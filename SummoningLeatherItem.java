@@ -3,6 +3,7 @@ package com.thesummoner.item;
 import com.thesummoner.data.SummonerDataManager;
 import com.thesummoner.data.SummonerProfile;
 import com.thesummoner.entity.SalamanderEntity;
+import com.thesummoner.network.ModNetworking;
 import com.thesummoner.registry.ModEntities;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -13,6 +14,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
@@ -46,7 +48,11 @@ public class SummoningLeatherItem extends Item {
             SalamanderEntity demon = new SalamanderEntity(ModEntities.SALAMANDER, serverLevel);
             demon.setPos(serverPlayer.getX() + 1.0D, serverPlayer.getY(), serverPlayer.getZ() + 1.0D);
             demon.setOwner(serverPlayer);
-            demon.setHealth(profile.getDemonHealth());
+            var maxHpAttr = demon.getAttribute(Attributes.MAX_HEALTH);
+            if (maxHpAttr != null) {
+                maxHpAttr.setBaseValue(profile.getDemonMaxHealth());
+            }
+            demon.setHealth(Math.min(profile.getDemonMaxHealth(), profile.getDemonHealth()));
             demon.setCustomName(Component.literal("§6" + profile.getDemonName()));
             demon.setCustomNameVisible(true);
             serverLevel.addFreshEntity(demon);
@@ -55,6 +61,7 @@ public class SummoningLeatherItem extends Item {
             profile.setActiveDemonEntityUuid(demon.getUUID());
             profile.addSpellExperience(5);
             SummonerDataManager.saveProfile(serverPlayer.getUUID());
+            ModNetworking.syncProfile(serverPlayer, profile);
 
             serverLevel.sendParticles(ParticleTypes.WITCH, demon.getX(), demon.getY() + 0.4D, demon.getZ(), 30, 0.3D, 0.3D, 0.3D, 0.1D);
             serverLevel.playSound(null, serverPlayer.blockPosition(), SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.PLAYERS, 0.9F, 1.15F);
@@ -92,6 +99,7 @@ public class SummoningLeatherItem extends Item {
         profile.setActiveDemonEntityUuid(null);
         profile.addSpellExperience(5);
         SummonerDataManager.saveProfile(serverPlayer.getUUID());
+        ModNetworking.syncProfile(serverPlayer, profile);
 
         serverLevel.playSound(null, serverPlayer.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.85F, 1.3F);
         serverPlayer.sendSystemMessage(Component.literal(

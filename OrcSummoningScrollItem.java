@@ -3,6 +3,7 @@ package com.thesummoner.item;
 import com.thesummoner.data.SummonerDataManager;
 import com.thesummoner.data.SummonerProfile;
 import com.thesummoner.entity.SalamanderEntity;
+import com.thesummoner.network.ModNetworking;
 import com.thesummoner.registry.ModEntities;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -55,13 +56,14 @@ public class OrcSummoningScrollItem extends Item {
         profile.setActiveDemonEntityUuid(salamander.getUUID());
         profile.addSpellExperience(25);
         SummonerDataManager.saveProfile(serverPlayer.getUUID());
+        ModNetworking.syncProfile(serverPlayer, profile);
 
         serverLevel.sendParticles(ParticleTypes.PORTAL, salamander.getX(), salamander.getY() + 0.5D, salamander.getZ(), 45, 0.4D, 0.4D, 0.4D, 0.15D);
         serverLevel.sendParticles(ParticleTypes.FLAME, salamander.getX(), salamander.getY() + 0.4D, salamander.getZ(), 20, 0.3D, 0.3D, 0.3D, 0.05D);
         serverLevel.playSound(null, serverPlayer.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0F, 0.85F);
 
         serverPlayer.sendSystemMessage(Component.literal(
-                "§5\"Di rah go mai lo fa lo go rah lo...\" §aUm orbe azul irrompe e uma §6Salamandra (Classe 2) §avincula-se à sua alma!"
+                "§5'Di rah go mai lo fa lo go rah lo...' §aUm orbe azul irrompe e uma §6Salamandra (Classe 2) §avincula-se à sua alma!"
         ));
 
         if (!serverPlayer.getAbilities().instabuild) {
@@ -103,6 +105,7 @@ public class OrcSummoningScrollItem extends Item {
             profile.setActiveDemonEntityUuid(wildSalamander.getUUID());
             profile.addSpellExperience(35);
             SummonerDataManager.saveProfile(serverPlayer.getUUID());
+            ModNetworking.syncProfile(serverPlayer, profile);
 
             serverLevel.sendParticles(ParticleTypes.WITCH, wildSalamander.getX(), wildSalamander.getY() + 0.5D, wildSalamander.getZ(), 35, 0.3D, 0.3D, 0.3D, 0.1D);
             serverLevel.playSound(null, wildSalamander.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.9F, 1.2F);

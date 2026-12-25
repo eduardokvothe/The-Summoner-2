@@ -1,9 +1,11 @@
 package com.thesummoner.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.thesummoner.data.DemonSpeciesRegistry;
 import com.thesummoner.data.SummonerDataManager;
 import com.thesummoner.data.SummonerProfile;
 import com.thesummoner.entity.SalamanderEntity;
+import com.thesummoner.network.ModNetworking;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -27,7 +29,7 @@ public class SummonerCommand {
                                 player.sendSystemMessage(Component.literal("§7Demônio Vinculado: §cNenhum"));
                             } else {
                                 player.sendSystemMessage(Component.literal(
-                                        "§6Demônio: §f" + profile.getDemonName() + " §7(Salamandra - Classe " + profile.getDemonClass() + ")"
+                                        "§6Demônio: §f" + profile.getDemonName() + " §7(Nível " + profile.getDemonLevel() + " - Classe " + profile.getDemonClass() + ")"
                                 ));
                                 player.sendSystemMessage(Component.literal(
                                         "§bMana: §f" + profile.getMana() + "/" + profile.getMaxMana()
@@ -54,7 +56,20 @@ public class SummonerCommand {
                             String oldName = profile.getDemonName();
                             profile.releaseDemon();
                             SummonerDataManager.saveProfile(player.getUUID());
+                            ModNetworking.syncProfile(player, profile);
                             player.sendSystemMessage(Component.literal("§eVocê dissolveu seu vínculo e libertou §6" + oldName + " §ede volta ao Éter."));
+                            return 1;
+                        }))
+                .then(Commands.literal("discover_all")
+                        .executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            SummonerProfile profile = SummonerDataManager.getProfile(player.getUUID());
+                            for (var entry : DemonSpeciesRegistry.getAll()) {
+                                profile.discoverSpecies(entry.id());
+                            }
+                            SummonerDataManager.saveProfile(player.getUUID());
+                            ModNetworking.syncProfile(player, profile);
+                            player.sendSystemMessage(Component.literal("§dTodas as espécies do Demonólogo foram catalogadas!"));
                             return 1;
                         }))
         );
